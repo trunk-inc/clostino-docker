@@ -1,0 +1,43 @@
+{
+  "name": "Clostino",
+  "image": "maven:3.9-eclipse-temurin-25",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": true,
+      "upgradePackages": false
+    },
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:2": {
+      "moby": false,
+      "dockerDashComposeVersion": "v2"
+    }
+  },
+  "forwardPorts": [8080, 35729],
+  "portsAttributes": {
+    "8080": {
+      "label": "Clostino App",
+      "onAutoForward": "notify"
+    },
+    "35729": {
+      "label": "LiveReload",
+      "onAutoForward": "silent"
+    }
+  },
+  "remoteEnv": {
+    "SPRING_PROFILES_ACTIVE": "dev"
+  },
+  "postCreateCommand": "chmod +x mvnw 2>/dev/null; ./mvnw -q dependency:go-offline -B || ./mvnw -q dependency:resolve -B",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-boot-dev-pack",
+        "ms-azuretools.vscode-docker"
+      ],
+      "settings": {
+        "java.configuration.updateBuildConfiguration": "automatic",
+        "java.import.maven.enabled": true
+      }
+    }
+  },
+  "remoteUser": "root"
+}

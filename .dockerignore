@@ -1,0 +1,22 @@
+# Docker ビルド時に送らないファイル
+.git/
+.gitignore
+.gitattributes
+target/
+build/
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.vscode/
+.DS_Store
+Thumbs.db
+logs/
+*.log
+.env
+.env.*
+*.md
+Dockerfile*
+docker-compose*
+.dockerignore

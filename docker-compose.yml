@@ -1,0 +1,74 @@
+# ===========================================
+# Clostino Docker Compose (Starter)
+# Windows / macOS / Linux で共通利用可能
+# ===========================================
+
+services:
+  # ===========================================
+  # 開発用: ソースコードをマウントしてホットリロード
+  #
+  # 起動（ファイル変更の自動検知あり）:
+  #   docker compose up --watch
+  # バックグラウンド起動のみ（監視なし）:
+  #   docker compose up -d
+  # ===========================================
+  app-dev:
+    image: maven:3.9-eclipse-temurin-25
+    container_name: clostino-app-dev
+    working_dir: /app
+    ports:
+      - "8080:8080"
+      - "35729:35729" # LiveReload用ポート (ブラウザの自動リロードを有効化)
+    volumes:
+      - .:/app
+      - maven-cache:/root/.m2
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+    command: ["mvn", "spring-boot:run"]
+    develop:
+      watch:
+        # ボリュームマウント済みのため sync は実質スキップし、変更時に compile のみ実行
+        - path: ./src
+          target: /app/src
+          action: sync+exec
+          ignore:
+            - "**/.git/"
+          exec:
+            command: ["mvn", "-q", "compile"]
+        - path: ./pom.xml
+          target: /app/pom.xml
+          action: sync+exec
+          exec:
+            command: ["mvn", "-q", "compile"]
+
+  # ===========================================
+  # 本番プロファイル確認向け（starterでは最小構成）
+  #
+  # 以下を実行すると、本番環境用コンテナが起動します
+  # docker compose up -d --profile prod
+  # ===========================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: clostino-app
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+    volumes:
+      # ログの永続化（相対パスで全OS共通）
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      # curl は全プラットフォームで利用可能
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    profiles:
+      - prod
+
+volumes:
+  maven-cache:
